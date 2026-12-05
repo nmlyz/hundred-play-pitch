@@ -36,6 +36,10 @@ MIN_LEN = 1
 MAX_LEN = 800
 MAX_WORDS = 120
 
+# Generic labels the judge's brief names as a losing pattern: a pitch that
+# leans on one of these instead of a concrete twist reads as borrowed.
+BANNED_LABELS = ("roguelike", "sandbox", "battle royale")
+
 
 def problems(text: str) -> list:
     """Return every gate violation for the entry text (empty means valid)."""
@@ -44,6 +48,10 @@ def problems(text: str) -> list:
         found.append(f"entry is {len(text)} code points, must be {MIN_LEN}-{MAX_LEN}")
     if len(text.split()) > MAX_WORDS:
         found.append(f"entry is {len(text.split())} words, must be at most {MAX_WORDS}")
+    lowered = text.lower()
+    for label in BANNED_LABELS:
+        if label in lowered:
+            found.append(f"entry uses the generic label {label!r}")
     stripped = text.strip()
     if not stripped:
         found.append("entry must not be only white space")
